@@ -21,11 +21,11 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
+          const outputDir = path.resolve(__dirname, 'public');
           const srcAssets = path.resolve(__dirname, 'client/src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
+          const outputAssets = path.resolve(outputDir, 'src/assets');
+          if (fs.existsSync(outputDir) && fs.existsSync(srcAssets)) {
+            fs.cpSync(srcAssets, outputAssets, { recursive: true, force: true });
           }
         },
       },
@@ -36,7 +36,7 @@ export default defineConfig(() => {
       },
     },
     build: {
-      outDir: path.resolve(__dirname, 'dist'),
+      outDir: path.resolve(__dirname, 'public'),
       emptyOutDir: true,
     },
     server: {

@@ -1,20 +1,12 @@
 import 'dotenv/config';
-import express from 'express';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { connectDatabase } from './config/db.js';
 import { env } from './config/env.js';
-import authRoutes from './routes/authRoutes.js';
-import bookingRoutes from './routes/bookingRoutes.js';
-import notificationRoutes from './routes/notificationRoutes.js';
-import providerRoutes from './routes/providerRoutes.js';
-import walletRoutes from './routes/walletRoutes.js';
-import { initializeSocketIO } from './socket/index.js';
+import app from './app.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function listenOnAvailablePort(httpServer, requestedPort) {
   return new Promise((resolve, reject) => {
@@ -49,47 +41,12 @@ function listenOnAvailablePort(httpServer, requestedPort) {
 async function startServer() {
   await connectDatabase();
 
-  const app = express();
   const httpServer = http.createServer(app);
 
-  // Attach JWT-authenticated Socket.IO server on the shared HTTP server
-  initializeSocketIO(httpServer);
-
-  app.use(express.json({ limit: '2mb' }));
-  app.use(express.urlencoded({ extended: true }));
-
-  // REST API routes
-  app.use('/api/auth', authRoutes);
-  app.use('/api/providers', providerRoutes);
-  app.use('/api/bookings', bookingRoutes);
-  app.use('/api/wallet', walletRoutes);
-  app.use('/api/notifications', notificationRoutes);
-
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'sahulat-api' });
-  });
-
-  // Multer & API error handler
-  app.use((err, req, res, next) => {
-    if (err && err.name === 'MulterError') {
-      return res.status(400).json({ error: `Upload error: ${err.message}` });
-    }
-    if (err && req.path.startsWith('/api/')) {
-      return res.status(400).json({ error: err.message || 'Request error.' });
-    }
-    next(err);
-  });
-
-  if (env.nodeEnv === 'production') {
-    const distPath = path.resolve(rootDir, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
-  } else {
+  if (env.nodeEnv !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      configFile: path.resolve(rootDir, 'vite.config.js'),
+      configFile: path.resolve(__dirname, '..', 'vite.config.js'),
       server: {
         middlewareMode: true,
         allowedHosts: true,

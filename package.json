@@ -8,8 +8,11 @@
     "start": "node server/index.js",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist",
+    "clean": "node -e \"require('node:fs').rmSync('public', { recursive: true, force: true })\"",
     "lint": "node server/utils/lintCheck.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -29,11 +32,10 @@
     "react-dom": "^19.0.1",
     "react-hook-form": "^7.93.0",
     "react-router-dom": "^7.18.7",
-    "socket.io": "^4.8.4",
-    "socket.io-client": "^4.8.4",
     "vite": "^8.3.0"
   },
   "devDependencies": {
+    "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -41,7 +43,6 @@
     "esbuild": "^0.28.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "typescript": "^7.0.2"
   }
 }
