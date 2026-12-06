@@ -1,0 +1,6 @@
+{
+  "name": "Sahulat",
+  "description": "Pakistani super-app for booking verified home maintenance and health services with live tracking and Sahulat Wallet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
